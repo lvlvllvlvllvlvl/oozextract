@@ -110,8 +110,9 @@ impl Extractor {
             header: Default::default(),
             bitknit_state: None,
             lzna_state: None,
-            scratch: Box::new([0; LARGE_BLOCK]),
-            tmp: Box::new([0; LARGE_BLOCK]),
+            // Avoid large temporary arrays on the stack in unoptimized builds.
+            scratch: vec![0; LARGE_BLOCK].try_into().expect("fixed block size"),
+            tmp: vec![0; LARGE_BLOCK].try_into().expect("fixed block size"),
             buf: bytes::BytesMut::zeroed(LARGE_BLOCK),
         }
     }
